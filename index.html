@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arduino KH — Learn Robotics Step-by-Step</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <span class="pin-label">Start session</span>
+    <h2>Welcome to Arduino KH</h2>
+    <p>Enter your name and Gmail address to begin learning robotics.</p>
+    <form id="loginForm" class="login-form">
+      <label class="login-field">
+        <span>Your name</span>
+        <input id="userName" name="name" type="text" placeholder="Enter your name" required>
+      </label>
+      <label class="login-field">
+        <span>Gmail address</span>
+        <input id="userEmail" name="email" type="email" placeholder="you@gmail.com" required>
+      </label>
+      <label class="login-field">
+        <span>Birth date</span>
+        <input id="userDob" name="dob" type="date" required>
+      </label>
+      <p id="loginMessage" class="login-message" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary btn-block">Enter app</button>
+    </form>
+  </div>
+</div>
+
+<div id="welcomeMessage" class="welcome-banner" style="display:none;"></div>
+
+<nav class="site-nav">
+  <div class="wrap">
+    <a href="#" class="brand" data-page="home"><span class="brand-mark"></span> Arduino KH</a>
+    <div class="nav-links">
+      <a href="#" class="nav-link" data-page="home">Home</a>
+      <a href="#" class="nav-link" data-page="cscan">CircuitScan</a>
+      <a href="#" class="nav-link" data-page="learn">Learn</a>
+      <a href="#" class="nav-link" data-page="projects">Projects</a>
+      <a href="#" class="nav-link" data-page="ai">AI Tutor</a>
+    </div>
+    <button id="accountToggle" class="account-button" aria-expanded="false" aria-label="Open account menu">
+      <span class="account-icon" aria-hidden="true">👤</span>
+    </button>
+  </div>
+</nav>
+<div id="accountPanel" class="account-panel" hidden>
+  <div class="account-card">
+    <div class="account-header">
+      <div class="account-icon-large">👤</div>
+      <div>
+        <p class="account-name" id="profileName">Guest User</p>
+        <p class="account-email" id="profileEmail">guest@gmail.com</p>
+      </div>
+    </div>
+    <div class="account-details">
+      <div class="account-detail-item"><span>Username</span><strong id="profileUsername">guest</strong></div>
+      <div class="account-detail-item"><span>Birth date</span><strong id="profileBirthDate">01 Jan 2000</strong></div>
+      <div class="account-detail-item"><span>ID</span><strong id="profileId">KH-000001</strong></div>
+    </div>
+    <button type="button" id="logoutBtn" class="btn btn-secondary btn-block">Log out</button>
+  </div>
+</div>
+
+<!-- CIRCUITSCAN PAGE -->
+<div id="page-cscan" class="page" style="display:none;">
+  <div class="cscan-shell wrap">
+    <header class="cscan-header">
+      <div class="cscan-brand">
+        <div class="cscan-brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="18" width="36" height="28" rx="8" fill="white" opacity="0.15"/>
+            <path d="M22 22H42" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            <path d="M22 30H42" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            <path d="M22 38H42" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            <path d="M18 14V10" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            <path d="M46 14V10" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            <path d="M18 50V54" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            <path d="M46 50V54" stroke="white" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>CircuitScan</h1>
+          <p class="cscan-tagline">Identify · Wire · Learn · Ask</p>
+        </div>
+      </div>
+      <div class="cscan-tablist" role="tablist" aria-label="CircuitScan tabs">
+        <button type="button" class="cscan-tab active" data-cscan-tab="scan">Scan</button>
+        <button type="button" class="cscan-tab" data-cscan-tab="kit">My Kit</button>
+        <button type="button" class="cscan-tab" data-cscan-tab="library">Component Library</button>
+        <button type="button" class="cscan-tab" data-cscan-tab="learn">Learn & Support</button>
+        <button type="button" class="cscan-tab" data-cscan-tab="ask">Ask AI</button>
+      </div>
+    </header>
+
+    <main class="cscan-main">
+      <section class="cscan-panel active" data-cscan-panel="scan">
+        <div class="cscan-section-card">
+          <div class="section-title">
+            <div>
+              <h2>Scan your component or board</h2>
+              <p>Drag and drop a photo, choose a file, or use your camera. CircuitScan will identify the part and show wiring guidance.</p>
+            </div>
+            <span class="badge">Photo-based inspection</span>
+          </div>
+          <div class="cscan-scan-grid">
+            <label class="cscan-upload-box" id="uploadDropZone">
+              <strong>Drag & drop an image</strong>
+              <span>or choose a file / camera capture</span>
+              <input type="file" id="fileInput" accept="image/*" capture="environment">
+            </label>
+            <div class="cscan-preview-card">
+              <div class="cscan-preview-thumb" id="previewThumb">
+                <span>Preview will appear here</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" id="identifyBtn">Identify component</button>
+            </div>
+          </div>
+          <div class="cscan-status-row">
+            <div id="scanStatus" class="cscan-status hide"></div>
+            <div id="scanError" class="cscan-error hide"></div>
+          </div>
+          <div id="resultCard" class="cscan-result-card hide"></div>
+        </div>
+      </section>
+
+      <section class="cscan-panel" data-cscan-panel="kit">
+        <div class="cscan-section-card">
+          <div class="section-title">
+            <div>
+              <h2>My Kit</h2>
+              <p>Saved components from your scans are stored here for quick reference and future projects.</p>
+            </div>
+            <span class="badge neutral">Persistent kit</span>
+          </div>
+          <div id="kitContent" class="cscan-kit-content"></div>
+        </div>
+      </section>
+
+      <section class="cscan-panel" data-cscan-panel="library">
+        <div class="cscan-section-card">
+          <div class="section-title">
+            <div>
+              <h2>Component Library</h2>
+              <p>Common electronics parts with use cases, wiring notes, and mistakes to avoid.</p>
+            </div>
+            <span class="badge">Reference library</span>
+          </div>
+          <div class="grid grid-3" id="libraryGrid"></div>
+        </div>
+      </section>
+
+      <section class="cscan-panel" data-cscan-panel="learn">
+        <div class="cscan-section-card">
+          <div class="section-title">
+            <div>
+              <h2>Learn & Support</h2>
+              <p>Fundamentals topics and troubleshooting guidance for student makers.</p>
+            </div>
+            <span class="badge warn">Safety first</span>
+          </div>
+          <div class="grid grid-2">
+            <div class="panel">
+              <h3 class="topic-title">Guides</h3>
+              <div id="cscanAccordion"></div>
+            </div>
+            <div class="panel">
+              <h3 class="topic-title">Troubleshooting</h3>
+              <div class="grid cscan-troubleshoot-grid" id="troubleshootGrid"></div>
+            </div>
+          </div>
+          <div class="cscan-support-card">
+            <h3>Need more help?</h3>
+            <p>If a problem is still unresolved, open Ask AI and describe the issue. If something is smoking, hot, or sparking, disconnect power immediately and ask an instructor or adult for help.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="cscan-panel" data-cscan-panel="ask">
+        <div class="cscan-section-card">
+          <div class="section-title">
+            <div>
+              <h2>Ask AI</h2>
+              <p>Chat with an electronics tutor for wiring, code basics, safety, and debugging advice.</p>
+            </div>
+            <span class="badge">Tutor chat</span>
+          </div>
+          <div class="cscan-chat-shell">
+            <div class="cscan-chat-header">
+              <div>
+                <strong>Electronics tutor</strong>
+                <p>Ask about Arduino, sensors, wiring, or board behavior.</p>
+              </div>
+              <span class="status-pill status-good">Ready to help</span>
+            </div>
+            <div class="cscan-chat-messages" id="chatMessagesCscan">
+              <div class="message bot">Hi! Ask me about your electronic components, wiring questions, or debugging steps.</div>
+            </div>
+            <div class="cscan-chat-actions">
+              <div class="suggestion-chips" id="suggestionsCscan"></div>
+              <form id="chatFormCscan" class="cscan-chat-input-row">
+                <textarea id="chatInputCscan" placeholder="Type your question and press Enter..." rows="3"></textarea>
+                <button type="submit" class="btn btn-primary btn-block">Send</button>
+              </form>
+            </div>
+          </div>
+          <div class="cscan-disclaimer">AI answers are general guidance for learning — always follow your instructor's safety rules and your board's official documentation.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page">
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <span class="pin-label">Pin 01 · Cambodia's first robotics platform</span>
+      <h1>Learn Arduino Robotics <span class="accent">Step-by-Step</span></h1>
+      <p class="subtitle">Cambodia's first robotics learning platform — built for students, university clubs, and anyone curious about how sensors, circuits, and code come together.</p>
+      <div class="hero-actions">
+        <a href="#" class="btn btn-primary" data-page="learn">Start Learning →</a>
+        <a href="#" class="btn btn-secondary" data-page="projects">Explore Projects</a>
+        <a href="#" class="btn btn-ghost" data-page="ai">Ask AI Tutor</a>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <p class="trace-divider pin-label">Why Arduino KH</p>
+      <div class="section-head" style="margin-top:14px;">
+        <h2>Everything a beginner needs, nothing they don't</h2>
+        <p>No prior electronics experience required. We start from zero and build up to a real, working project.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="feature-card">
+          <div class="icon">📘</div>
+          <h3>Guided lessons</h3>
+          <p>Short, plain-language lessons on microcontrollers, sensors, and logic — built for absolute beginners.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🧩</div>
+          <h3>Visual logic builder</h3>
+          <p>Drag and drop IF/ELSE blocks to build real circuit logic — no syntax errors, just concepts.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">💬</div>
+          <h3>AI tutor on demand</h3>
+          <p>Stuck on a term like "sensor" or "microcontroller"? Ask the tutor and get a simple explanation instantly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="trace-divider pin-label">Featured build</p>
+      <div class="chip-card" style="margin-top:20px; display:flex; gap:28px; align-items:center; flex-wrap:wrap;">
+        <div style="font-size:3rem; flex-shrink:0;">🚦</div>
+        <div style="flex:1; min-width:220px;">
+          <span class="badge badge-beginner">Beginner</span>
+          <h3 style="font-family:var(--font-display); font-size:1.3rem; margin:10px 0 6px;">Smart Street Light System</h3>
+          <p style="color:var(--ink-soft); margin:0 0 16px;">Use a light sensor and a simple IF/ELSE rule to make an LED turn on automatically when it gets dark — the same logic real street lights use.</p>
+          <a href="#" class="btn btn-primary btn-sm" data-page="project">Build this project →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Arduino KH — a hackathon MVP for accessible STEM education in Cambodia.</p>
+      <p>Built with HTML, CSS &amp; JavaScript.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- LEARN PAGE -->
+<div id="page-learn" class="page" style="display:none;">
+  <section style="padding-top:40px;">
+    <div class="wrap">
+      <span class="pin-label">Pin 02 · Learning path</span>
+      <div class="section-head" style="margin-top:12px;">
+        <h2>Five short lessons to get you started</h2>
+        <p>Work through the path in order, or jump to any lesson from the sidebar. Each one takes about two minutes.</p>
+      </div>
+
+      <div class="learn-layout">
+        <div class="lesson-path-wrap">
+          <div class="lesson-progress-track"><div class="lesson-progress-fill" id="progressFill"></div></div>
+          <div class="lesson-path" id="lessonPath"></div>
+        </div>
+        <div class="chip-card lesson-card" id="lessonCard"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Arduino KH — a hackathon MVP for accessible STEM education in Cambodia.</p>
+      <p>Built with HTML, CSS &amp; JavaScript.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- PROJECTS PAGE -->
+<div id="page-projects" class="page" style="display:none;">
+  <section style="padding-top:40px;">
+    <div class="wrap">
+      <span class="pin-label">Pin 03 · Projects</span>
+      <div class="section-head" style="margin-top:12px;">
+        <h2>Build something real</h2>
+        <p>Projects turn lessons into hands-on logic. Start with Smart Street Light — more projects unlock as the course grows.</p>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="project-card">
+          <div class="thumb">🚦</div>
+          <span class="badge badge-beginner">Beginner · Active</span>
+          <h3>Smart Street Light System</h3>
+          <p>Build the logic that makes a street light turn on automatically when it gets dark, using a light sensor, an LED, and one IF/ELSE rule.</p>
+          <a href="#" class="btn btn-primary btn-sm btn-block" data-page="project">Start project →</a>
+        </div>
+
+        <div class="project-card locked">
+          <div class="thumb">🚗</div>
+          <span class="badge badge-soon">Coming soon</span>
+          <h3>Obstacle-Avoiding Car</h3>
+          <p>An ultrasonic sensor detects obstacles and steers a small robot car around them automatically.</p>
+          <button class="btn btn-secondary btn-sm btn-block" disabled>Coming soon</button>
+        </div>
+
+        <div class="project-card locked">
+          <div class="thumb">🌡️</div>
+          <span class="badge badge-soon">Coming soon</span>
+          <h3>Temperature Monitor</h3>
+          <p>Read live temperature data and trigger an alert when it crosses a threshold you set.</p>
+          <button class="btn btn-secondary btn-sm btn-block" disabled>Coming soon</button>
+        </div>
+
+        <div class="project-card locked">
+          <div class="thumb">🚪</div>
+          <span class="badge badge-soon">Coming soon</span>
+          <h3>Automatic Door</h3>
+          <p>A motion sensor opens a small door model when someone approaches, and closes it after they pass.</p>
+          <button class="btn btn-secondary btn-sm btn-block" disabled>Coming soon</button>
+        </div>
+
+        <div class="project-card locked">
+          <div class="thumb">📈</div>
+          <span class="badge badge-soon">Coming soon</span>
+          <h3>Line-Following Robot</h3>
+          <p>Combine two sensors and simple logic to follow a drawn line across the floor.</p>
+          <button class="btn btn-secondary btn-sm btn-block" disabled>Coming soon</button>
+        </div>
+
+        <div class="project-card locked">
+          <div class="thumb">🔔</div>
+          <span class="badge badge-soon">Coming soon</span>
+          <h3>Smart Doorbell</h3>
+          <p>Press a button, trigger a buzzer and light sequence — a gentle intro to combining multiple outputs.</p>
+          <button class="btn btn-secondary btn-sm btn-block" disabled>Coming soon</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Arduino KH — a hackathon MVP for accessible STEM education in Cambodia.</p>
+      <p>Built with HTML, CSS &amp; JavaScript.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- AI TUTOR PAGE -->
+<div id="page-ai" class="page" style="display:none;">
+  <section style="padding-top:40px;">
+    <div class="wrap" style="max-width:760px;">
+      <span class="pin-label">Pin 04 · Ask anytime</span>
+      <div class="section-head" style="margin-top:12px;">
+        <h2>Your AI Tutor</h2>
+        <p>Stuck on a term? Ask about Arduino, sensors, LEDs, or IF/ELSE logic and get a beginner-friendly answer.</p>
+      </div>
+
+      <div class="chat-shell">
+        <div class="chat-head">
+          <div class="avatar">AI</div>
+          <div>
+            <div style="font-weight:700; font-size:0.95rem;">Arduino Tutor</div>
+            <div class="status">● Online (demo mode)</div>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg bot">Hi! I'm your Arduino tutor. Ask me anything about Arduino, sensors, LEDs, or IF/ELSE logic — or type "help" to get a beginner path.</div>
+        </div>
+
+        <div class="chat-suggestions">
+          <span class="suggestion-chip">What is Arduino?</span>
+          <span class="suggestion-chip">Explain a sensor</span>
+          <span class="suggestion-chip">help</span>
+        </div>
+
+        <form class="chat-input-row" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Ask about Arduino, sensors, LEDs..." autocomplete="off">
+          <button type="submit" aria-label="Send message">➤</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Arduino KH — a hackathon MVP for accessible STEM education in Cambodia.</p>
+      <p>Built with HTML, CSS &amp; JavaScript.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- PROJECT DETAIL PAGE -->
+<div id="page-project" class="page" style="display:none;">
+  <header style="padding:40px 0 8px;">
+    <div class="wrap">
+      <span class="pin-label">Project · Beginner</span>
+      <h1 style="font-family:var(--font-display); font-size:clamp(1.8rem,4vw,2.6rem); margin:12px 0 10px;">🚦 Smart Street Light System</h1>
+      <p style="color:var(--ink-soft); font-size:1.05rem; max-width:640px;">Street lights that turn themselves on at dusk aren't magic — they're one sensor and one rule. Build that exact logic below, then watch it run in a live simulation.</p>
+    </div>
+  </header>
+
+  <!-- STEP 1 — PROBLEM -->
+  <section>
+    <div class="wrap">
+      <span class="step-marker">Step 1 · The problem</span>
+      <div class="problem-box" style="margin-top:12px;">
+        "Street lights turn on automatically when it is dark." No one flips a switch every evening — the light itself decides, by checking how bright it is outside.
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 — COMPONENTS -->
+  <section style="padding-top:0;">
+    <div class="wrap">
+      <span class="step-marker">Step 2 · Components</span>
+      <div class="section-head" style="margin-top:12px;">
+        <h2>What you'd wire up in real life</h2>
+        <p>Three parts, three jobs: sense the light, decide, act on it.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="feature-card component-card">
+          <div class="icon">🔌</div>
+          <h3>Arduino</h3>
+          <p>The board that reads the sensor, runs the IF/ELSE rule, and decides what to do — the brain of the system.</p>
+        </div>
+        <div class="feature-card component-card">
+          <div class="icon">🔆</div>
+          <h3>Light Sensor (LDR)</h3>
+          <p>Reports how bright it is. Its reading drops in the dark and rises in bright light — that reading is the input.</p>
+        </div>
+        <div class="feature-card component-card">
+          <div class="icon">💡</div>
+          <h3>LED</h3>
+          <p>Stands in for the street light itself. Arduino switches it ON or OFF — that's the output.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 — BUILDER -->
+  <section style="padding-top:0;">
+    <div class="wrap">
+      <span class="step-marker">Step 3 · Build the logic</span>
+      <div class="section-head" style="margin-top:12px;">
+        <h2>Drag blocks to build two rules</h2>
+        <p>Drag a block from the tray into an empty slot below (or click a block to drop it in the next open slot). You're aiming for: <code>IF LIGHT SENSOR DARK → LED ON</code> and <code>IF LIGHT SENSOR LIGHT → LED OFF</code>.</p>
+      </div>
+
+      <div class="builder">
+        <div class="block-tray" id="blockTray">
+          <h4>Block tray</h4>
+          <div class="tray-row">
+            <span class="logic-block" data-type="keyword">IF</span>
+            <span class="logic-block" data-type="sensor">LIGHT SENSOR</span>
+            <span class="logic-block" data-type="state">DARK</span>
+            <span class="logic-block" data-type="state">LIGHT</span>
+            <span class="logic-block" data-type="actuator">LED</span>
+            <span class="logic-block" data-type="output">ON</span>
+            <span class="logic-block" data-type="output">OFF</span>
+          </div>
+        </div>
+
+        <div class="assembly-area">
+          <h4>Your rules</h4>
+          <p class="assembly-hint">Rule 1 should trigger the light at night. Rule 2 should turn it off during the day.</p>
+
+          <div class="rule-row" id="ruleDark" data-hint="Rule 1: darkness → light on">
+            <span class="slot-placeholder" data-slot="1">IF</span>
+            <span class="slot-placeholder" data-slot="2">SENSOR</span>
+            <span class="slot-placeholder" data-slot="3">STATE</span>
+            <span class="assembly-hint" style="margin:0 2px;">→</span>
+            <span class="slot-placeholder" data-slot="4">LED</span>
+            <span class="slot-placeholder" data-slot="5">ON/OFF</span>
+          </div>
+
+          <div class="rule-row" id="ruleLight" data-hint="Rule 2: brightness → light off">
+            <span class="slot-placeholder" data-slot="1">IF</span>
+            <span class="slot-placeholder" data-slot="2">SENSOR</span>
+            <span class="slot-placeholder" data-slot="3">STATE</span>
+            <span class="assembly-hint" style="margin:0 2px;">→</span>
+            <span class="slot-placeholder" data-slot="4">LED</span>
+            <span class="slot-placeholder" data-slot="5">ON/OFF</span>
+          </div>
+
+          <div class="builder-actions">
+            <button class="btn btn-secondary btn-sm" id="clearRulesBtn">↺ Clear rules</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Arduino KH — a hackathon MVP for accessible STEM education in Cambodia.</p>
+      <p>Built with HTML, CSS &amp; JavaScript.</p>
+    </div>
+  </footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
